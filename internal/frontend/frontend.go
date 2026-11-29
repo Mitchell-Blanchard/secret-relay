@@ -41,5 +41,6 @@ func New(l *slog.Logger) (*Frontend, error) {
 
 func (f *Frontend) Routes(mux *http.ServeMux) {
 	mux.Handle("GET /static/css/", http.FileServerFS(staticFS))
+	mux.Handle("GET /static/js/", http.FileServerFS(staticFS))
 	mux.HandleFunc("GET /{$}", f.handleHome)
 }

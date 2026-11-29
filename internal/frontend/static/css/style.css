@@ -4,21 +4,23 @@ body {
   background-color: darkslategray;
 }
 
-.secret-page {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100vh;
-}
-
-.secret-section {
+.center-stack {
   display: flex;
   align-items: center;
   flex-direction: column;
+}
+
+.secret-page {
+  padding: 30vh;
+}
+
+.secret-section {
   background-color: gray;
   padding: 0 20px 10px;
   border: thick double black;
   border-radius: 20px;
+  min-width: 20em;
+  max-width: 40ch;
 }
 
 .secret-input {
@@ -26,10 +28,19 @@ body {
   background-color: darkgrey;
   border: thick groove white;
   width: 100%;
-  max-width: 50ch;
+  max-width: 40ch;
 }
 
 .large-button {
   font-size: 16px;
   padding: 0.2em 0.5em;
+}
+
+.form-expiry {
+  margin-bottom: 0.8em;
+}
+
+.form-expiry input {
+  width: 4ch;
+  margin-right: -0.5em;
 }

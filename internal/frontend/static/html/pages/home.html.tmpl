@@ -2,11 +2,24 @@
 
 {{ define "content" }}
 
-<div class=secret-page>
-	<div class=secret-section>
+<div class="secret-page center-stack">
+	<div class="secret-section center-stack">
 		<h1>Secret Relay</h1>
-		<textarea class=secret-input rows=8 cols=50 spellcheck=false autocomplete=off autocapitalize=off></textarea>
-		<button class=large-button>Get Link</button>
+		<form id=create-secret-form class="secret-form center-stack" action=/secret method=POST>
+			<textarea name=secret id=secret class=secret-input rows=8 cols=50
+				required maxlength=10000 spellcheck=false autocomplete=off autocapitalize=off
+				placeholder="Enter your secret here"></textarea>
+			<div id=form-expiry class=form-expiry>
+				<label for=expiry-input>expiry:</label>
+				<input name=expiry-input id=expiry-input class=expiry-input type=number min=1 required>
+				<select name=expiry-interval>
+					<option value=minute>minute(s)</option>
+					<option value=hour>hour(s)</option>
+					<option value=day>day(s)</option>
+				</select>
+			</div>
+			<button class=large-button>Get Link</button>
+		</form>
 	</div>
 </div>
 

@@ -9,8 +9,8 @@ import (
 
 func (app *application) routes() (*http.ServeMux, error) {
 	mux := http.NewServeMux()
-	mux.HandleFunc("POST /secrets", app.handleCreateSecret)
-	mux.HandleFunc("GET /secrets/{key}", app.handleTakeSecret)
+	mux.HandleFunc("POST /secret", app.handleCreateSecret)
+	mux.HandleFunc("GET /secret/{key}", app.handleTakeSecret)
 
 	if !app.cfg.enableFrontend {
 		return mux, nil

@@ -82,13 +82,11 @@ func (app *application) newStore(ctx context.Context) (store, error) {
 }
 
 func run(logger *slog.Logger) error {
-	var (
-		ctx = context.Background()
-		err error
-		app = application{
-			logger: logger,
-		}
-	)
+	ctx := context.Background()
+	app := application{
+		logger: logger,
+	}
+	var err error
 
 	app.cfg, err = newConfig()
 	if err != nil {
