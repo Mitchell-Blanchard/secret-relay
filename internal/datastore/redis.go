@@ -2,6 +2,7 @@ package datastore
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -12,6 +13,11 @@ import (
 
 type Redis struct {
 	client *redis.Client
+}
+
+type secretKey struct {
+	Iv     string `json:"key"`
+	Cipher string `json:"cipher"`
 }
 
 func NewRedis(ctx context.Context, addr string, pass string) (*Redis, error) {
@@ -32,14 +38,19 @@ func NewRedis(ctx context.Context, addr string, pass string) (*Redis, error) {
 }
 
 func (r *Redis) Save(ctx context.Context, s secret.Secret) error {
-	if err := r.client.Set(ctx, s.Key, s.Value, s.TTL).Err(); err != nil {
+	val, _ := json.Marshal(secretKey{
+		Iv:     s.Iv,
+		Cipher: s.Cipher,
+	})
+
+	if err := r.client.Set(ctx, s.Id, val, s.TTL).Err(); err != nil {
 		return fmt.Errorf("saving secret: %w", err)
 	}
 	return nil
 }
 
-func (r *Redis) Take(ctx context.Context, key string) (secret.Secret, error) {
-	sec, err := r.client.GetDel(ctx, key).Result()
+func (r *Redis) Take(ctx context.Context, id string) (secret.Secret, error) {
+	e, err := r.client.GetDel(ctx, id).Result()
 	if err != nil {
 		if errors.Is(err, redis.Nil) {
 			return secret.Secret{}, secret.ErrNotFound
@@ -47,7 +58,9 @@ func (r *Redis) Take(ctx context.Context, key string) (secret.Secret, error) {
 		return secret.Secret{}, fmt.Errorf("taking secret: %w", err)
 	}
 
-	return secret.Secret{Key: key, Value: sec}, nil
+	sec := secretKey{}
+	json.Unmarshal([]byte(e), &sec)
+	return secret.Secret{Iv: sec.Iv, Cipher: sec.Cipher}, nil
 }
 
 func (r *Redis) Close() {

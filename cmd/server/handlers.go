@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"net/http"
 	"time"
@@ -12,6 +13,7 @@ import (
 
 type createSecretRequest struct {
 	Secret     string `json:"secret"`
+	Iv         string `json:"iv"`
 	TTLSeconds int    `json:"ttl_seconds"`
 }
 
@@ -20,6 +22,8 @@ func (app *application) handleCreateSecret(w http.ResponseWriter, r *http.Reques
 
 	dec := json.NewDecoder(r.Body)
 	dec.DisallowUnknownFields()
+
+	fmt.Println(r.Body)
 
 	err := dec.Decode(&req)
 	if err != nil {
@@ -31,7 +35,7 @@ func (app *application) handleCreateSecret(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	sec, err := secret.New(req.Secret, time.Duration(req.TTLSeconds)*time.Second)
+	sec, err := secret.New(req.Secret, req.Iv, time.Duration(req.TTLSeconds)*time.Second)
 	if err != nil {
 		switch {
 		case errors.Is(err, secret.ErrEmptyValue):
@@ -52,14 +56,14 @@ func (app *application) handleCreateSecret(w http.ResponseWriter, r *http.Reques
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusCreated)
 
-	resp := map[string]string{"key": sec.Key}
+	resp := map[string]string{"id": sec.Id}
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
 		app.logger.Warn("writing response", "error", err, "method", r.Method, "path", r.URL.Path)
 	}
 }
 
 func (app *application) handleTakeSecret(w http.ResponseWriter, r *http.Request) {
-	sec, err := app.store.Take(r.Context(), r.PathValue("key"))
+	sec, err := app.store.Take(r.Context(), r.PathValue("id"))
 	if errors.Is(err, secret.ErrNotFound) {
 		app.clientError(w, r, http.StatusNotFound, "secret not found", err)
 		return
@@ -73,7 +77,8 @@ func (app *application) handleTakeSecret(w http.ResponseWriter, r *http.Request)
 	w.Header().Set("Cache-Control", "no-store")
 	w.WriteHeader(http.StatusOK)
 
-	resp := map[string]string{"secret": sec.Value}
+	resp := map[string]string{"iv": sec.Iv, "cipher": sec.Cipher}
+
 	if err := json.NewEncoder(w).Encode(resp); err != nil {
 		app.logger.Warn("writing response", "error", err, "method", r.Method, "path", r.URL.Path)
 	}

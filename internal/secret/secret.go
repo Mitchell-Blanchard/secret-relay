@@ -8,9 +8,10 @@ import (
 )
 
 type Secret struct {
-	Key   string
-	Value string
-	TTL   time.Duration
+	Id     string
+	Iv     string
+	Cipher string
+	TTL    time.Duration
 }
 
 var (
@@ -24,8 +25,8 @@ const (
 	maxTTL = 7 * 24 * time.Hour
 )
 
-func New(value string, ttl time.Duration) (Secret, error) {
-	if value == "" {
+func New(cipher string, iv string, ttl time.Duration) (Secret, error) {
+	if cipher == "" {
 		return Secret{}, ErrEmptyValue
 	}
 	if ttl < minTTL || ttl > maxTTL {
@@ -33,8 +34,9 @@ func New(value string, ttl time.Duration) (Secret, error) {
 	}
 
 	return Secret{
-		Key:   uuid.NewString(),
-		Value: value,
-		TTL:   ttl,
+		Id:     uuid.NewString(),
+		Iv:     iv,
+		Cipher: cipher,
+		TTL:    ttl,
 	}, nil
 }

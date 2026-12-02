@@ -5,22 +5,36 @@
 <div class="secret-page center-stack">
 	<div class="secret-section center-stack">
 		<h1>Secret Relay</h1>
-		<form id=create-secret-form class="secret-form center-stack" action=/secret method=POST>
-			<textarea name=secret id=secret class=secret-input rows=8 cols=50
-				required maxlength=10000 spellcheck=false autocomplete=off autocapitalize=off
-				placeholder="Enter your secret here"></textarea>
-			<div id=form-expiry class=form-expiry>
-				<label for=expiry-input>expiry:</label>
-				<input name=expiry-input id=expiry-input class=expiry-input type=number min=1 required>
-				<select name=expiry-interval>
-					<option value=minute>minute(s)</option>
-					<option value=hour>hour(s)</option>
-					<option value=day>day(s)</option>
-				</select>
-			</div>
-			<button class=large-button>Get Link</button>
-		</form>
+
+		{{ template "secret-form" . }}
+		{{ template "secret-link" . }}
+
 	</div>
 </div>
 
+{{ end }}
+
+{{ define "secret-form" }}
+<form id=create-secret-form class="secret-form center-stack" action=/secret method=POST>
+	<textarea name=secret id=secret class=secret-input rows=8 cols=50
+		required maxlength=10000 spellcheck=false autocomplete=off autocapitalize=off
+		placeholder="Enter your secret here"></textarea>
+	<div id=form-expiry class=form-expiry>
+		<label for=expiry-input>expiry:</label>
+		<input name=expiry-input id=expiry-input class=expiry-input type=number min=1 required>
+		<select name=expiry-interval>
+			<option value=minute>minute(s)</option>
+			<option value=hour>hour(s)</option>
+			<option value=day>day(s)</option>
+		</select>
+	</div>
+	<button class=large-button>Get Link</button>
+</form>
+{{ end }}
+
+{{ define "secret-link" }}
+<div id=secret-link hidden=true>
+	<p id=secret-url></p>
+	<button class=large-button onclick="copyToClickboard('secret-url')">Copy Link</button>
+</div>
 {{ end }}
