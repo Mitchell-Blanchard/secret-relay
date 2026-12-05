@@ -15,7 +15,7 @@
 {{ end }}
 
 {{ define "secret-form" }}
-<form id=create-secret-form class="secret-form center-stack" action=/secret method=POST>
+<form id=create-secret-form class="center-stack" action=/secret method=POST>
 	<textarea name=secret id=secret class=secret-input rows=8 cols=50
 		required maxlength=10000 spellcheck=false autocomplete=off autocapitalize=off
 		placeholder="Enter your secret here"></textarea>
@@ -33,8 +33,8 @@
 {{ end }}
 
 {{ define "secret-link" }}
-<div id=secret-link hidden=true>
-	<p id=secret-url></p>
+<div id=secret-link class="is-hidden center-stack">
+	<textarea id=secret-url readonly rows=8 cols=50 class="secret-input"></textarea>
 	<button class=large-button onclick="copyToClickboard('secret-url')">Copy Link</button>
 </div>
 {{ end }}

@@ -38,10 +38,10 @@ secretForm.addEventListener("submit", async (e) => {
 
   const id = (await resp.json()).id
 
-  secretLink.firstChild.textContent = `${window.location.origin}/secret/${id}#${b64Key}`
+  secretLink.querySelector("#secret-url").textContent = `${window.location.origin}/secret/${id}#${b64Key}`
 
-  secretForm.hidden = true
-  secretLink.hidden = false
+  secretForm.classList.toggle("is-hidden")
+  secretLink.classList.toggle("is-hidden")
 
 })
 
